@@ -1,9 +1,49 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <link rel="icon" href="favicon.png">
-    <title>Reverse DNS From IPv4 Space</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reverse DNS Map of IPv4 | reversedns.space</title>
+    <meta name="description" content="Explore the entire IPv4 address space on an interactive reverse DNS map. Zoom from blocks of color to individual IP addresses and their recorded hostnames.">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://reversedns.space/">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="reversedns.space">
+    <meta property="og:url" content="https://reversedns.space/">
+    <meta property="og:title" content="Reverse DNS map of IPv4">
+    <meta property="og:description" content="Explore the entire IPv4 address space on an interactive reverse DNS map. Zoom from blocks of color to individual IP addresses and their recorded hostnames.">
+    <meta property="og:image" content="https://reversedns.space/social/map.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Reverse DNS map of IPv4 with blocks of color representing domains across the address space.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Reverse DNS map of IPv4">
+    <meta name="twitter:description" content="Explore the entire IPv4 address space on an interactive reverse DNS map. Zoom from blocks of color to individual IP addresses and their recorded hostnames.">
+    <meta name="twitter:image" content="https://reversedns.space/social/map.jpg">
+    <meta name="twitter:image:alt" content="Reverse DNS map of IPv4 with blocks of color representing domains across the address space.">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "reversedns.space",
+        "alternateName": "Reverse DNS Map of IPv4",
+        "url": "https://reversedns.space/",
+        "mainEntity": {
+            "@type": "WebApplication",
+            "name": "Reverse DNS Map of IPv4",
+            "url": "https://reversedns.space/",
+            "image": "https://reversedns.space/social/map.jpg",
+            "description": "An interactive map of IPv4 addresses arranged in Morton order and colored by domain from reverse DNS records.",
+            "applicationCategory": "ReferenceApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": true,
+            "author": { "@type": "Person", "name": "Alexey Milovidov" },
+            "publisher": { "@type": "Organization", "name": "ClickHouse", "url": "https://clickhouse.com/" }
+        }
+    }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <style type="text/css">
         html, body, #space {
@@ -18,41 +58,82 @@
             image-rendering: pixelated;
         }
 
+        header {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 1em;
+            padding: 0 .8em;
+            background: #111e;
+            color: white;
+            font: clamp(13px, 2.5vw, 16px)/1.4 system-ui, sans-serif;
+            border-radius: 4px;
+        }
+
+        h1 { font-size: 1em; margin: 0; }
+        header a { color: #faff05; padding: .7em 0; text-underline-offset: .2em; }
+        noscript img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
         .leaflet-fade-anim .leaflet-popup {
             transition: none;
             font-family: monospace;
         }
 
+        .leaflet-popup-content {
+            max-width: calc(100vw - 60px);
+            overflow-wrap: anywhere;
+        }
+
         .leaflet-control-attribution {
-            font-size: 12pt;
+            font-size: clamp(11px, 2vw, 16px);
         }
     </style>
 </head>
 
 <body>
-    <div id="space"></div>
+    <header>
+        <h1>IPv4 reverse DNS map</h1>
+        <a href="guide.html">Map guide</a>
+    </header>
+    <main id="space" aria-label="Interactive map of IPv4 addresses colored by domain">
+        <noscript>
+            <img src="pictures/overview.webp" alt="Overview of IPv4 addresses colored by reverse DNS domain. Enable JavaScript to zoom in and select addresses.">
+        </noscript>
+    </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
-        let map = L.map('space', {
+        const bounds = [[0, 0], [-1024, 1024]];
+        const map = L.map('space', {
             crs: L.CRS.Simple,
-            center: [-512, 512],
             maxBounds: [[1, -1], [-1025, 1025]],
-            zoom: 0,
+            minZoom: -2,
+            maxZoom: 10,
+            zoomSnap: 0.25,
         });
 
+        const params = new URLSearchParams(window.location.search);
+        const zoom = Number(params.get('zoom'));
+        if (params.has('x') && params.has('y') && params.has('zoom') && Number.isFinite(zoom)) {
+            map.setView(pixelToLatLng({x: params.get('x')|0, y: params.get('y')|0}), zoom);
+        } else {
+            map.fitBounds(bounds, {maxZoom: 0});
+        }
+
         L.tileLayer('tiles/{z}-{x}-{y}.png', {
-            width: 65536,
-            height: 65536,
+            bounds,
             tileSize: 1024,
-            minZoom: -1,
+            minZoom: -2,
             maxZoom: 10,
             minNativeZoom: 0,
             maxNativeZoom: 6,
             attribution: '&copy; Alexey Milovidov, ClickHouse, Inc.'
         }).addTo(map);
 
-        map.attributionControl.setPrefix('<a href="https://github.com/ClickHouse/reversedns.space/">About</a>');
+        map.attributionControl.setPrefix('<a href="https://github.com/ClickHouse/reversedns.space/">GitHub</a>');
 
         function latLngToPixel(latlng) {
             return { x: ((latlng.lng / 1024) * 65536)|0, y: ((-latlng.lat / 1024) * 65536)|0 };
@@ -62,7 +143,7 @@
             return { lat: (-pixel.y - 0.5) / 65536 * 1024, lng: (pixel.x + 0.5) / 65536 * 1024 };
         }
 
-        let popup = L.popup({maxWidth: 500});
+        let popup = L.popup({maxWidth: 500, autoPanPaddingTopLeft: [5, 60]});
         let current_requested_ip = '';
 
         function updateHistory() {
@@ -94,14 +175,8 @@
             }
         };
 
-        if (window.location.search) {
-            const params = new URLSearchParams(window.location.search);
-
-            map.setView(pixelToLatLng({x: params.get('x')|0, y: params.get('y')|0}), params.get('zoom'));
-
-            if (params.get('px') !== null && params.get('py') !== null) {
-                showPopup(params.get('px')|0, params.get('py')|0);
-            }
+        if (params.has('px') && params.has('py')) {
+            showPopup(params.get('px')|0, params.get('py')|0);
         }
 
         function showPopup(x, y) {
@@ -144,7 +219,8 @@
             updateHistory();
         });
 
-        map.on('moveend', e => updateHistory());
+        map.on('moveend', updateHistory);
+        popup.on('remove', updateHistory);
     </script>
 </body>
 </html>
