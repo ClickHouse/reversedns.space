@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How to Read the IPv4 Reverse DNS Map | reversedns.space</title>
+    <meta name="description" content="See how 4.3 billion IPv4 addresses fit into a square. Follow three map views to learn how Morton order and reverse DNS records create patterns of color.">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://reversedns.space/guide.html">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="reversedns.space">
+    <meta property="og:url" content="https://reversedns.space/guide.html">
+    <meta property="og:title" content="How to read the IPv4 reverse DNS map">
+    <meta property="og:description" content="See how 4.3 billion IPv4 addresses fit into a square. Follow three map views to learn how Morton order and reverse DNS records create patterns of color.">
+    <meta property="og:image" content="https://reversedns.space/social/guide.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A detail of the IPv4 map showing smaller squares nested inside blocks of color.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to read the IPv4 reverse DNS map">
+    <meta name="twitter:description" content="See how 4.3 billion IPv4 addresses fit into a square. Follow three map views to learn how Morton order and reverse DNS records create patterns of color.">
+    <meta name="twitter:image" content="https://reversedns.space/social/guide.jpg">
+    <meta name="twitter:image:alt" content="A detail of the IPv4 map showing smaller squares nested inside blocks of color.">
+    <style>
+        :root { color-scheme: dark; background: #101213; color: #eee; font: 17px/1.55 system-ui, sans-serif; }
+        body { margin: auto; max-width: 68rem; padding: 0 5vw; }
+        a { color: #faff05; text-underline-offset: .2em; }
+        a:hover { color: white; }
+        nav, footer { padding: 1.2rem 0; }
+        nav { display: flex; flex-wrap: wrap; gap: .5em; justify-content: space-between; border-bottom: 1px solid #444; }
+        nav a:first-child { font-weight: bold; text-decoration: none; }
+        h1, h2 { line-height: 1.15; text-wrap: balance; }
+        h1 { font-size: clamp(2.2rem, 5.5vw, 3.7rem); letter-spacing: -.04em; margin: .8em 0 .3em; }
+        p { margin: .6em 0; max-width: 74ch; color: #ccc; }
+        .intro { font-size: 1.15em; max-width: 66ch; }
+        .views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4em; margin: 2em 0; }
+        .views a { display: block; }
+        .views img { display: block; width: 100%; height: auto; margin-bottom: .8em; }
+        .views h2 { margin: 0; font-size: 1.15em; }
+        .views p { font-size: .95em; }
+        article { border-top: 1px solid #444; padding: .5em 0 1.5em; }
+        footer { border-top: 1px solid #444; font-size: .85em; }
+        footer a { color: inherit; }
+        @media (max-width: 760px) { .views { grid-template-columns: 1fr; } }
+        @media (max-width: 360px) { nav { font-size: .88rem; } }
+    </style>
+</head>
+<body>
+    <nav aria-label="Site">
+        <a href="./">reversedns.space</a>
+        <a href="./">Open the map ↗</a>
+    </nav>
+    <main>
+        <h1>How to read the IPv4 reverse DNS map</h1>
+        <p class="intro">Reverse DNS uses pointer (PTR) records to find a hostname for an IP address.
+            Give each domain a color and place nearby addresses together, and patterns emerge across the IPv4 address space.</p>
+        <div class="views">
+            <section>
+                <a href="./">
+                    <img src="pictures/overview.webp" alt="The full square with bands of dense color and large black gaps" width="600" height="600">
+                    <h2>All 4.3 billion addresses ↗</h2>
+                </a>
+                <p>The square has 65,536 rows and as many columns. In the overview tile, each pixel combines an area of 64 × 64 addresses.</p>
+            </section>
+            <section>
+                <a href="./?zoom=3&amp;x=53248&amp;y=4096">
+                    <img src="pictures/blocks.webp" alt="Bright pink, green and purple rectangles in the upper right of the map" width="600" height="600">
+                    <h2>Blocks of color ↗</h2>
+                </a>
+                <p>Zoom into the upper right. Look for solid rectangles where many addresses share a domain, then compare them with the speckled areas.</p>
+            </section>
+            <section>
+                <a href="./?zoom=9&amp;x=53760&amp;y=4608">
+                    <img src="pictures/pixels.png" alt="Scattered dark pixels in an orange block next to a purple square" width="128" height="128" style="image-rendering: pixelated">
+                    <h2>Individual addresses ↗</h2>
+                </a>
+                <p>At full detail each pixel represents one IPv4 address. Zoom in further to enlarge the pixels and see the gaps in a patch of orange.</p>
+            </section>
+        </div>
+        <article>
+            <h2>Why do the addresses form squares?</h2>
+            <p>The map uses Morton order, also called Z-order. The first four addresses fill a 2 × 2 square, moving from
+                top left to top right, then bottom left to bottom right. The same pattern repeats for groups of four squares.
+                A /24 block of 256 addresses fills a 16 × 16 square.</p>
+            <p>ClickHouse splits the 32 bits of each IPv4 address between the horizontal and vertical coordinates,
+                alternating one bit at a time. Position on the map tells you about the address number, independent of geography.</p>
+            <h2>What do the colors mean?</h2>
+            <p>The map assigns a color to the domain in a recorded hostname. For example, <code>a.example.org</code>
+                and <code>b.example.org</code> both get the color for <code>example.org</code>. Different domains can share a color.
+                Zooming out averages the colors of the available records in each pixel.</p>
+            <p>Black areas are gaps in the data. The map shows a snapshot of reverse DNS records.
+                An address can be in use even if it has no recorded hostname.</p>
+            <h2>How can I share a view?</h2>
+            <p>Drag to pan and use the zoom controls, mouse wheel or a pinch gesture to change scale. Click or tap a pixel
+                to see its IP address and any recorded hostname. Copy the URL from your browser to share the view and selection.</p>
+        </article>
+    </main>
+    <footer>
+        <p>© Alexey Milovidov, ClickHouse, Inc. · <a href="https://github.com/ClickHouse/reversedns.space">Source code on GitHub</a></p>
+    </footer>
+</body>
+</html>
